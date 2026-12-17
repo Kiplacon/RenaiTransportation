@@ -221,7 +221,10 @@ function InvokeThrownItem(stuff)
                     return
                 end
             elseif (ProjectileType == "CustomPath") then
-                if (stuff.path and stuff.AirTime and stuff.AirTime > 0) then
+                if (stuff.path and stuff.AirTime) then
+                    if (stuff.AirTime == 0) then -- in case of a path with no distance
+                        stuff.AirTime = 1
+                    end
                     FlyingItem.path = stuff.path
                     FlyingItem.AirTime = stuff.AirTime
                     FlyingItem.StartTick = game.tick
@@ -253,7 +256,7 @@ function InvokeThrownItem(stuff)
                     storage.FlyingItems[FlightNumber] = FlyingItem
                     storage.CustomPathFlyingItemSprites[FlightNumber] = true
                 else
-                    error("CustomPath requires a path and positive air time")
+                    error("CustomPath thrown item requires a path and AirTime to be specified")
                 end
             elseif (ProjectileType == "tracer") then
                 FlyingItem.AirTime = 1
@@ -329,50 +332,6 @@ function InvokeThrownItem(stuff)
     end
 end
 
---[[ function CanFitThrownItem(stuff)
-    local TargetEntity = stuff.TargetEntity
-    local ItemStack = stuff.ItemStack
-    -- Checks if the item can be thrown into the target entity taking into account items still in the air
-    local ItemName = ItemStack.name
-    local ItemCount = ItemStack.count
-    local ItemQuality = ItemStack.quality.name
-    local ItemSpoilage = ItemStack.spoil_percent
-    local CanFit
-    local TargetDestroyNumber = script.register_on_object_destroyed(TargetEntity)
-    if storage.OnTheWay[TargetDestroyNumber] -- receptions are being tracked for the entity
-    and storage.OnTheWay[TargetDestroyNumber][ItemName] then -- receptions are being tracked for the entity for the particular item
-        if (TargetEntity.type ~= "transport-belt" and TargetEntity.type ~= "underground-belt") then
-            if (storage.OnTheWay[TargetDestroyNumber][ItemName] < 0) then
-                storage.OnTheWay[TargetDestroyNumber][ItemName] = 0  -- correct any miscalculaltions resulting in negative values
-            end
-            local total = storage.OnTheWay[TargetDestroyNumber][ItemName] + ItemCount
-            local inserted = TargetEntity.insert({name=ItemName, count=total, quality=ItemQuality, spoil_percent=ItemSpoilage})
-            if (inserted < total) then
-                CanFit = false
-            else
-                CanFit = true
-            end
-            if (inserted > 0) then -- when the destination is full. Have to check otherwise there's an error
-                TargetEntity.remove_item({name=ItemName, count=inserted, quality=ItemQuality})
-            end
-        elseif (TargetEntity.type == "transport-belt" or TargetEntity.type == "underground-belt") then
-            local incomming = 0
-            for name, count in pairs(storage.OnTheWay[TargetDestroyNumber]) do
-                incomming = incomming + count
-            end
-            local total = incomming + TargetEntity.get_transport_line(1).get_item_count() + TargetEntity.get_transport_line(2).get_item_count() + ItemCount
-            if (TargetEntity.type == "underground-belt" and total <= 6)
-            or (TargetEntity.type == "transport-belt" and ((TargetEntity.belt_shape == "straight" and total <= 8) or ( TargetEntity.belt_shape ~= "straight" and total <= 7))) then
-                CanFit = true
-            else
-                CanFit = false
-            end
-        end
-    else
-        CanFit = true
-    end
-    return CanFit
-end ]]
 function CanFitThrownItem(stuff)
     local TargetEntity = stuff.TargetEntity
     local ItemStack = stuff.ItemStack
@@ -436,7 +395,7 @@ function ResetThrowerOverflowTracking(thrower) -- use when a thrower is rotated,
         end
     end
 end
-function ResetPathComponentOverflowTracking(component)
+function ResetPathComponentOverflowTracking(component) -- when a bounce pad is rotated or destroyed, recalculate all thrower paths that use it
     local ComponentDestroyNumber = script.register_on_object_destroyed(component)
     if (storage.ThrowerPaths[ComponentDestroyNumber]) then
         for ThrowerUN, TrackedItems in pairs(storage.ThrowerPaths[ComponentDestroyNumber]) do
@@ -1017,10 +976,10 @@ function ResolveThrownItem(FlyingItem)
         -- tracers falling on something
         else
             if (storage.CatapultList[FlyingItem.tracing]) then -- incase the thrower was removed the split second between starting tracing and now
-                if (LandedOnWagon and LandedOnWagon.train.state == defines.train_state.wait_station) then
-                    local OnDestroyNumber = script.register_on_object_destroyed(LandedOnWagon)
+                if (LandedOnWagon and LandedOnWagon.valid and LandedOnWagon.speed == 0) then
+                    --local OnDestroyNumber = script.register_on_object_destroyed(LandedOnWagon)
                     storage.CatapultList[FlyingItem.tracing].targets[FlyingItem.item] = LandedOnWagon
-                    if (storage.ThrowerPaths[OnDestroyNumber] == nil) then
+                    --[[ if (storage.ThrowerPaths[OnDestroyNumber] == nil) then
                         storage.ThrowerPaths[OnDestroyNumber] = {}
                         storage.ThrowerPaths[OnDestroyNumber][FlyingItem.tracing] = {}
                         storage.ThrowerPaths[OnDestroyNumber][FlyingItem.tracing][FlyingItem.item] = true
@@ -1029,7 +988,7 @@ function ResolveThrownItem(FlyingItem)
                         storage.ThrowerPaths[OnDestroyNumber][FlyingItem.tracing][FlyingItem.item] = true
                     else
                         storage.ThrowerPaths[OnDestroyNumber][FlyingItem.tracing][FlyingItem.item] = true
-                    end
+                    end ]]
 
                 elseif (ThingLandedOn.unit_number == nil) then -- cliffs/trees/other things without unit_numbers
                     storage.CatapultList[FlyingItem.tracing].targets[FlyingItem.item] = "nothing"

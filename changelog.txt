@@ -1,8 +1,15 @@
 ---------------------------------------------------------------------------------------------------
+Version: 2.3.6
+Date: 12/16/2026
+  Bugfixes:
+    - Fixed that Thrower inserters would get stuck sometimes when throwing at cargo wagons and trains with the "waiting for train" message.
+    - Fixed that Thrower inserters sometimes wouldn't adjust their overflow prevention target when pointed at objects without an inventory, like train rails, and then an object with an inventory, like a train or gargo wagon, moves on top of it.
+    - Fixed a crash that would happen if a thrown item bouncing off an object randonly chose a bounce distance of 0 resulting in 0 air time and messing with the math. Reported by cb750mark
+---------------------------------------------------------------------------------------------------
 Version: 2.3.5
 Date: 11/5/2026
   Bugfixes:
-    - Fixed that the Open Container recipe was visible in the crafting menu. Fix by GreenTech-Solutions
+    - Fixed that the Open Container recycling recipe was visible in the crafting menu. Fix by GreenTech-Solutions
     - Fixed that the friction property for entities was renamed to friction_force which made jumping trains slow down while in the air. Fix by GreenTech-Solutions
     - Fixed a crash that could happen when a helper entity for Belt ramps is cloned by script and not properly detected. Fix by GreenTech-Solutions
     - Fixed some logic with setting the speed of landing trains that could cause a crash. Fix by GreenTech-Solutions

@@ -309,14 +309,6 @@ function(event)
 	local player = game.players[event.player_index]
 	if (event.entity and event.entity.name == "DirectorBouncePlate" and storage.ThrowerPaths[script.register_on_object_destroyed(event.entity)] ~= nil) then
 		ResetPathComponentOverflowTracking(event.entity)
-		--[[ for ThrowerUN, TrackedItems in pairs(storage.ThrowerPaths[script.register_on_object_destroyed(event.entity)]) do
-			if (storage.CatapultList[ThrowerUN]) then
-				for item, asthma in pairs(TrackedItems) do
-					storage.CatapultList[ThrowerUN].targets[item] = nil
-				end
-			end
-		end ]]
-		--storage.ThrowerPaths[script.register_on_object_destroyed(event.entity)] = {}
 	end
 	if (player.gui.screen.RTZiplineTerminalGUI) then
 		player.gui.screen.RTZiplineTerminalGUI.destroy()
@@ -623,7 +615,7 @@ function(event)
 			end
 		end
 	end
-	if (settings.startup["RTThrowersSetting"].value == true) then
+	--[[ if (settings.startup["RTThrowersSetting"].value == true) then
 		for _, wagon in pairs(train.cargo_wagons) do
 			local WagonDestroyNumber = script.register_on_object_destroyed(wagon)
 			if (storage.ThrowerPaths[WagonDestroyNumber]) then
@@ -635,7 +627,7 @@ function(event)
 				end
 			end
 		end
-	end
+	end ]]
 end)
 
 script.on_event(

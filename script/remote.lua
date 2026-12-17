@@ -23,10 +23,12 @@ remote.add_interface("RenaiTransportation", {
 
 function AdjustThrowerArrow(thrower, range) -- applies any trajectory adjustments from remote interface. If you're a mod author you dont have to worry about this one. Skip ahead to SetTrajectoryAdjust
     if (thrower.valid) then
+        thrower.rotate{reverse=false}
+        thrower.rotate{reverse=true}
         local DestroyNumber = script.register_on_object_destroyed(thrower)
         local ThrowerProperties = storage.CatapultList[DestroyNumber]
         if not range then
-            range = RealMaxRange(thrower).range
+            range = storage.CatapultList[DestroyNumber].range or RealMaxRange(thrower).range
         end --Not valid or doesnt exist
         -- set arrow to "normal" position
         

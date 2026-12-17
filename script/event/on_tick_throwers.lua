@@ -61,8 +61,7 @@ local function ThrowersOnTick(event)
                                 ThrowerEntity.disabled_by_script = not CanFitThrownItem
                                     {
                                         TargetEntity = properties.targets[HeldItem],
-                                        ItemStack = ThrowerStack,
-                                        thrower = ThrowerEntity
+                                        ItemStack = ThrowerStack
                                     }
 
                             -- pointing at nothing/the ground
@@ -199,6 +198,18 @@ local function ThrowersOnTick(event)
                             end
                         elseif (OnTheWayToTarget ~= nil) then -- path is traced (untraced path doesn't need to timeout)
                             properties.timeout = settings.global["RTOverflowTimeout"].value*60
+                        end
+                        -- reset the overflow prevention tracking if the target moved or if pointing at something without an inventory that maybe can be covered by sometihng with an inventory (ie train rails)
+                        if (properties.targets[HeldItem]
+                        and properties.targets[HeldItem].valid
+                        and (
+                                properties.targets[HeldItem].type == "cargo-wagon"
+                                or properties.targets[HeldItem].type == "locomotive"
+                                or properties.targets[HeldItem].type == "artillery-wagon"
+                                or properties.targets[HeldItem].get_main_inventory() == nil
+                            )
+                        ) then
+                            properties.targets[HeldItem] = nil
                         end
                     elseif (ThrowerEntity.disabled_by_script == true and ThrowerStack.valid_for_read == false) then
                         ThrowerEntity.disabled_by_script = false
