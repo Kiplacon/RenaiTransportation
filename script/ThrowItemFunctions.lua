@@ -832,7 +832,7 @@ function ResolveThrownItem(FlyingItem)
                 ---- Doesn't make sense for player landingit ----
                 if (ThingLandedOn.name == "cliff") then
                     FlyingItem.player.teleport(ThingLandedOn.surface.find_non_colliding_position("iron-chest", FlyingItem.target, 0, 0.5))
-                elseif (ThingLandedOn.name ~= "PlayerLauncher" and ThingLandedOn.prototype.collision_mask.layers["player"]) then
+                elseif (FlyingItem.player.character and ThingLandedOn.name ~= "PlayerLauncher" and ThingLandedOn.prototype.collision_mask.layers["player"]) then
                     ---- Damage the player based on thing's size and destroy what they landed on to prevent getting stuck ----
                     FlyingItem.player.character.damage(10*(ThingLandedOn.bounding_box.right_bottom.x-ThingLandedOn.bounding_box.left_top.x)*(ThingLandedOn.bounding_box.right_bottom.y-ThingLandedOn.bounding_box.left_top.y), "neutral", "impact", ThingLandedOn)
                     ThingLandedOn.die()
@@ -1133,9 +1133,9 @@ function ResolveThrownItem(FlyingItem)
         if (FlyingItem.player.character) then
             FlyingItem.player.character_running_speed_modifier = FlyingItem.IAmSpeed
             FlyingItem.player.character.walking_state = {walking = false, direction = FlyingItem.player.character.direction}
-            SwapBackFromGhost(FlyingItem.player, FlyingItem)
         end
-        storage.AllPlayers[FlyingItem.player.index].state = "default"
+        -- also when the player died mid-flight, to remove their original character and its prop car
+        SwapBackFromGhost(FlyingItem.player, FlyingItem)
     end
     if (FlyingItem.sprite and ClearOverflowTracking == true) then
         FlyingItem.sprite.destroy()
