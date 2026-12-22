@@ -1033,7 +1033,7 @@ function ResolveThrownItem(FlyingItem)
                 else
                     FlyingItem.player.character.die()
                 end
-            else
+            elseif (FlyingItem.player == nil) then
                 if ((FlyingItem.item == "ironclad" or FlyingItem.item == "ironclad-ironclad-mortar" or FlyingItem.item == "ironclad-ironclad-cannon") and script.active_mods["aai-vehicles-ironclad"] and ProjectileSurface.can_place_entity{name="ironclad", position=FlyingItem.target} == true) then
                     ProjectileSurface.create_entity
                     {
@@ -1078,7 +1078,7 @@ function ResolveThrownItem(FlyingItem)
                 else
                     FlyingItem.player.character.die()
                 end
-            else
+            elseif (FlyingItem.player == nil) then
                 if (FlyingItem.item == "raw-fish") then
                     for i = 1, math.floor(FlyingItem.amount/prototypes.entity.fish.mineable_properties.products[1].amount) do
                         ProjectileSurface.create_entity
