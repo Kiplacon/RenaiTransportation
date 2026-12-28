@@ -20,7 +20,7 @@ local function ReverseInteract(event)
         end
         
     elseif (settings.startup["RTThrowersSetting"].value == true and player.force.technologies["RTFocusedFlinging"].researched == true) then
-        if (--player.character and
+        if (player.cursor_stack and
 				player.cursor_stack.valid_for_read
 				and string.find(player.cursor_stack.name, "RTThrower-")
 				and player.cursor_stack.name ~= "RTThrower-EjectorHatchRT"
@@ -35,7 +35,7 @@ local function ReverseInteract(event)
                 and player.cursor_ghost.name.name ~= "RTThrower-PrimerThrower"
 		) then
             local ThrowerName
-			if (player.cursor_stack.valid_for_read) then
+			if (player.cursor_stack and player.cursor_stack.valid_for_read) then
 				ThrowerName = string.gsub(player.cursor_stack.name, "-Item", "")
 			else
 				ThrowerName = string.gsub(player.cursor_ghost.name.name, "-Item", "")
