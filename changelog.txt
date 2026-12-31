@@ -1,4 +1,9 @@
 ---------------------------------------------------------------------------------------------------
+Version: 2.3.7
+Date: 12/31/2026
+  Bugfixes:
+    - Fixed crashes related to the player dying mid jump or trying to interact with things while dead. Fixes by erdii
+---------------------------------------------------------------------------------------------------
 Version: 2.3.6
 Date: 12/16/2026
   Bugfixes:

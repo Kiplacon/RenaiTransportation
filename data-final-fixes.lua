@@ -1144,6 +1144,7 @@ for Category, ThingsTable in pairs(data.raw) do
 							if (sprite.draw_as_shadow) then
 								sprite.filename = emptypng
 								sprite.size = 1
+								sprite.dice, sprite.dice_x, sprite.dice_y = nil, nil, nil
 							end
 						end
 					end
